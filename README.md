@@ -1,6 +1,6 @@
 # FlashAlpha .NET SDK
 
-Official .NET / C# client for the [FlashAlpha](https://flashalpha.com) options analytics API.
+Official .NET / C# client for the [FlashAlpha](https://flashalpha.com/?utm_source=github&utm_medium=readme&utm_campaign=repo-flashalpha-dotnet&utm_content=intro) options analytics API.
 
 Access a **live options screener** (filter/rank symbols by GEX, VRP, IV, greeks,
 harvest scores, and custom formulas), gamma exposure (GEX), delta exposure (DEX),
@@ -8,10 +8,10 @@ vanna exposure (VEX), charm exposure (CHEX), implied volatility, volatility surf
 0DTE analytics, Black-Scholes greeks, Kelly criterion position sizing, and more —
 for SPX, SPY, QQQ, AAPL, and all major US equities.
 
-> 🔑 **[Get a free API key at flashalpha.com →](https://flashalpha.com)** · 📚 [API documentation](https://lab.flashalpha.com/docs) · 💹 [FlashAlpha options analytics API](https://flashalpha.com)
+> 🔑 **[Get a free API key at flashalpha.com →](https://flashalpha.com/?utm_source=github&utm_medium=readme&utm_campaign=repo-flashalpha-dotnet&utm_content=intro)** · 📚 [API documentation](https://flashalpha.com/docs/lab-api-overview?utm_source=github&utm_medium=readme&utm_campaign=repo-flashalpha-dotnet&utm_content=intro) · 💹 [FlashAlpha options analytics API](https://flashalpha.com/?utm_source=github&utm_medium=readme&utm_campaign=repo-flashalpha-dotnet&utm_content=intro)
 
-- API documentation: https://lab.flashalpha.com/docs
-- Sign up for an API key: https://flashalpha.com
+- API documentation: [flashalpha.com/docs](https://flashalpha.com/docs/lab-api-overview?utm_source=github&utm_medium=readme&utm_campaign=repo-flashalpha-dotnet&utm_content=intro)
+- Sign up for an API key: [flashalpha.com](https://flashalpha.com/?utm_source=github&utm_medium=readme&utm_campaign=repo-flashalpha-dotnet&utm_content=intro)
 - Python SDK: https://github.com/FlashAlpha-lab/flashalpha-python
 
 ## Installation
@@ -27,12 +27,87 @@ Target framework: .NET 8.0+. No external dependencies — uses `System.Net.Http`
 ```csharp
 using FlashAlpha;
 
-var client = new FlashAlphaClient("YOUR_API_KEY");
+var client = new FlashAlphaClient("YOUR_API_KEY"); // Get a free key at flashalpha.com
 
-// Gamma exposure for SPY
-var gex = await client.GexAsync("SPY");
-Console.WriteLine(gex);
+// A Free key covers stocks such as AAPL, with one later expiry per GEX call.
+// Pick the first AAPL expiry after today (a same-day expiry needs Growth).
+var today = DateTime.UtcNow.ToString("yyyy-MM-dd");
+var chain = await client.OptionsTypedAsync("AAPL");
+var expiry = chain!.Expirations!
+    .Select(e => e.Expiration)
+    .Where(d => d is not null && string.CompareOrdinal(d, today) > 0)
+    .Min();
 
+// Gamma exposure by strike for that expiry
+var gex = await client.GexTypedAsync("AAPL", expiration: expiry);
+Console.WriteLine($"Net GEX: {gex!.NetGex:N0}");
+// Use GammaFlip as a level only when GammaFlipStatus is "available".
+// Any other status means the level is unverified or missing.
+Console.WriteLine($"Gamma flip: {gex.GammaFlip} ({gex.GammaFlipStatus})");
+```
+
+> Sample response, trimmed. Values are illustrative, not market data. Your key returns live numbers in the same shape.
+
+```json
+{
+  "symbol": "AAPL",
+  "underlying_price": 250.0,
+  "as_of": "2026-12-11T15:30:00Z",
+  "gamma_flip": 246.5,
+  "gamma_flip_status": "available",
+  "net_gex": 412500000,
+  "net_gex_label": "positive",
+  "strikes": [
+    {
+      "strike": 245.0,
+      "call_gex": 38200000,
+      "put_gex": -51700000,
+      "net_gex": -13500000,
+      "call_oi": 8400,
+      "put_oi": 11300,
+      "call_volume": 1920,
+      "put_volume": 2610,
+      "call_oi_change": 350,
+      "put_oi_change": -120
+    },
+    {
+      "strike": 250.0,
+      "call_gex": 96400000,
+      "put_gex": -42100000,
+      "net_gex": 54300000,
+      "call_oi": 21500,
+      "put_oi": 9200,
+      "call_volume": 5480,
+      "put_volume": 2050,
+      "call_oi_change": 1210,
+      "put_oi_change": 40
+    },
+    {
+      "strike": 255.0,
+      "call_gex": 71800000,
+      "put_gex": -9600000,
+      "net_gex": 62200000,
+      "call_oi": 16900,
+      "put_oi": 2300,
+      "call_volume": 3870,
+      "put_volume": 640,
+      "call_oi_change": 880,
+      "put_oi_change": -15
+    }
+  ],
+  "endpoint_version": "2026.12.04",
+  "data_as_of": {
+    "equity_feed": "2026-12-11T15:30:00Z",
+    "equity_options_feed": "2026-12-11T15:30:00Z"
+  }
+}
+```
+
+`GexTypedAsync` maps these fields onto `GexResponse` (`NetGex`, `GammaFlip`, `Strikes` and so on). `GexAsync` returns the same JSON as a raw `JsonElement`.
+
+More calls:
+
+```csharp
 // Black-Scholes greeks
 var greeks = await client.GreeksAsync(spot: 500, strike: 505, dte: 30, sigma: 0.20, type: "call");
 Console.WriteLine(greeks);
@@ -40,7 +115,7 @@ Console.WriteLine(greeks);
 // Health check (no API key required)
 var health = await client.HealthAsync();
 
-// Live options screener — harvestable VRP setups
+// Live options screener, harvestable VRP setups (Growth+)
 var screenResult = await client.ScreenerAsync(new ScreenerRequest
 {
     Filters = new ScreenerGroup
@@ -101,12 +176,13 @@ deployment that produced it. That is every method on this client except the hand
 return a bare JSON array - see the note at the end of this section.
 
 ```csharp
+// GEX across all expiries needs Growth. ETFs such as SPY need Basic or higher.
 var gex = await client.GexTypedAsync("SPY");
 
-gex.DataAsOf.EquityOptionsFeed;  // "2026-08-25T18:48:58.204Z"
-gex.DataAsOf.OiFeed;             // "2026-08-24T20:00:00.000Z"  prior session's close
-gex.DataAsOf.Node;               // "fa2"
-gex.EndpointVersion;             // "2026.08.25"
+Console.WriteLine(gex?.DataAsOf?.EquityOptionsFeed);  // "2026-08-25T18:48:58.204Z"
+Console.WriteLine(gex?.DataAsOf?.OiFeed);             // "2026-08-24T20:00:00.000Z"  prior session's close
+Console.WriteLine(gex?.DataAsOf?.Node);               // "api-1"
+Console.WriteLine(gex?.EndpointVersion);              // "2026.08.25"
 ```
 
 Every response model inherits `FlashAlphaResponse`, which carries `EndpointVersion` and
@@ -154,8 +230,8 @@ response headers instead - but this client returns the parsed body only and does
 surface response headers, so the envelope is **not reachable through those methods**.
 Call the HTTP endpoint directly if you need provenance for one of them.
 
-Full reference: <https://flashalpha.com/docs/lab-api-overview#response-envelope> and the
-methodology whitepaper at <https://flashalpha.com/methodology#freshness-reporting>.
+Full reference: [flashalpha.com/docs/lab-api-overview#response-envelope](https://flashalpha.com/docs/lab-api-overview?utm_source=github&utm_medium=readme&utm_campaign=repo-flashalpha-dotnet&utm_content=data-as-of#response-envelope) and the
+methodology whitepaper at [flashalpha.com/methodology#freshness-reporting](https://flashalpha.com/methodology?utm_source=github&utm_medium=readme&utm_campaign=repo-flashalpha-dotnet&utm_content=data-as-of#freshness-reporting).
 ## Constructor
 
 ```csharp
@@ -300,7 +376,7 @@ Each method has a strongly-typed `*TypedAsync` variant (e.g. `FlowLevelsTypedAsy
 | Method | Description | Plan |
 |--------|-------------|------|
 | `VixStateAsync()` | VIX term-structure regime (contango/backwardation, VIX/VIX3M, percentiles) | Growth+ |
-| `UniverseAsync(sort?, limit?)` | Curated tier-1 / tier-2 pre-warmed symbol universe | Public |
+| `UniverseAsync(sort?, limit?)` | Curated tier-1 / tier-2 symbol universe | Public |
 
 ### Strategy Signals
 
@@ -386,7 +462,7 @@ using FlashAlpha;
 
 try
 {
-    var result = await client.GexAsync("SPY");
+    var result = await client.GexAsync("SPY"); // GEX across all expiries needs Growth
 }
 catch (AuthenticationException ex)
 {
@@ -426,8 +502,8 @@ All exceptions derive from `FlashAlphaException`, which exposes:
 
 ## Dependency injection
 
-`FlashAlphaClient` accepts a pre-configured `HttpClient`, making it compatible with
-`IHttpClientFactory` and easy to mock in unit tests:
+`FlashAlphaClient` accepts a pre-configured `HttpClient`. That makes it compatible with
+`IHttpClientFactory` and lets tests supply a mock HTTP handler:
 
 ```csharp
 // ASP.NET Core registration
@@ -469,8 +545,8 @@ MIT. See [LICENSE](LICENSE).
 
 ## Links
 
-- [FlashAlpha](https://flashalpha.com) — API keys, docs, pricing
-- [API Documentation](https://flashalpha.com/docs)
+- [FlashAlpha](https://flashalpha.com/?utm_source=github&utm_medium=readme&utm_campaign=repo-flashalpha-dotnet&utm_content=links) — API keys, docs, pricing
+- [API Documentation](https://flashalpha.com/docs/lab-api-overview?utm_source=github&utm_medium=readme&utm_campaign=repo-flashalpha-dotnet&utm_content=links)
 - [NuGet Package](https://www.nuget.org/packages/FlashAlpha)
 - [Examples](https://github.com/FlashAlpha-lab/flashalpha-examples) — runnable tutorials
 - [GEX Explained](https://github.com/FlashAlpha-lab/gex-explained) — gamma exposure theory and code
@@ -481,14 +557,14 @@ MIT. See [LICENSE](LICENSE).
 
 ## What the paid tiers unlock
 
-The free tier covers single-expiry GEX on equities, key levels, the BSM Greeks/IV
-calculator and stock quotes. Paid tiers add:
+A Free key covers single-expiry GEX on stocks such as AAPL. It also covers key levels,
+the BSM Greeks/IV calculator and stock quotes. Paid tiers add:
 
 - **DEX, VEX (vanna) and CHEX (charm) exposure, plus max pain** — from the **Basic tier**
   ($79/mo), with ETF and index symbols.
 - **Full-chain GEX, 0DTE and flow analytics** — from the **Growth tier** ($299/mo).
 - **Point-in-time replay since 2017, SVI vol surfaces, VRP analytics, higher-order Greeks**,
-  uncached and unlimited — the **Alpha tier** ($1,499/mo). FlashAlpha is one of the only
+  unlimited — the **Alpha tier** ($1,499/mo). FlashAlpha is one of the only
   public APIs publishing aggregate vanna and charm exposure across the full universe, with
   no look-ahead and no training-serving skew.
 

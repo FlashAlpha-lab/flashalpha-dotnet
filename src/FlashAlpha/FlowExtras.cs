@@ -71,7 +71,7 @@ public sealed class FlowStockBarsResponse : FlashAlphaResponse
     [JsonPropertyName("count")]
     public int? Count { get; set; }
 
-    /// <summary>Timestamp of the oldest 1-second bucket in the ring (UTC), or <c>null</c> when no history exists.</summary>
+    /// <summary>Timestamp of the oldest available 1-second bucket (UTC), or <c>null</c> when no history exists.</summary>
     [JsonPropertyName("dataStartUtc")]
     public string? DataStartUtc { get; set; }
 
