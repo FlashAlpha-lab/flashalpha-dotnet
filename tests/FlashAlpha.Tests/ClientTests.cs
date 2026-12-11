@@ -940,7 +940,7 @@ public sealed class ClientTests
     [Fact]
     public async Task SellWindowTypedAsync_BindsEveryField()
     {
-        var (client, handler) = TestClientFactory.Create(body: """{"symbol":"SPY","session":"2026-10-16","spot":700.0,"quoted_at":"2026-10-16T13:35:00Z","legs_indicative":false,"windows":[{"expiry":"2026-10-16","days_to_expiry":0,"action":"sell","candidates":[{"structure":"short_put","exit":"expiry","legs":[{"side":"sell","quantity":1,"type":"put","strike":690,"delta":-0.2,"bid":0.5,"ask":0.6}],"mid_credit":0.55}]},{"expiry":"2026-10-23","days_to_expiry":7,"action":"skip"},{"expiry":"2026-10-30","days_to_expiry":14,"action":"skip"},{"action":"unavailable"}],"endpoint_version":"2026.09.30","data_as_of":{"node":"api-1"}}""");
+        var (client, handler) = TestClientFactory.Create(body: """{"symbol":"SPY","session":"2026-10-16","spot":700.0,"quoted_at":"2026-10-16T13:35:00Z","legs_indicative":false,"windows":[{"expiry":"2026-10-16","days_to_expiry":0,"action":"sell","candidates":[{"structure":"short_put","exit":"expiry","legs":[{"side":"sell","quantity":1,"type":"put","strike":697,"delta":-0.2,"bid":0.5,"ask":0.6}],"mid_credit":0.55}]},{"expiry":"2026-10-23","days_to_expiry":7,"action":"skip"},{"expiry":"2026-10-30","days_to_expiry":14,"action":"skip"},{"action":"unavailable"}],"endpoint_version":"2026.09.30","data_as_of":{"node":"api-1"}}""");
         using (client)
         {
             var r = await client.SellWindowTypedAsync("SPY");
@@ -959,7 +959,7 @@ public sealed class ClientTests
             Assert.Equal("short_put", trade.Structure);
             Assert.Equal("expiry", trade.Exit);
             Assert.Equal(0.55, trade.MidCredit);
-            Assert.Equal(690, trade.Legs![0].Strike);
+            Assert.Equal(697, trade.Legs![0].Strike);
             Assert.Equal(-0.2, trade.Legs[0].Delta);
             Assert.Equal("put", trade.Legs[0].Type);
             Assert.Null(r.Windows[3].Expiry);
