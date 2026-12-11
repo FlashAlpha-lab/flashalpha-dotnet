@@ -29,7 +29,7 @@ using FlashAlpha;
 
 var client = new FlashAlphaClient("YOUR_API_KEY"); // Get a free key at flashalpha.com
 
-// A Free key covers single stocks, one expiry per call.
+// A Free key covers stocks such as AAPL, with one later expiry per GEX call.
 // Pick the first AAPL expiry after today (a same-day expiry needs Growth).
 var today = DateTime.UtcNow.ToString("yyyy-MM-dd");
 var chain = await client.OptionsTypedAsync("AAPL");
@@ -41,7 +41,8 @@ var expiry = chain!.Expirations!
 // Gamma exposure by strike for that expiry
 var gex = await client.GexTypedAsync("AAPL", expiration: expiry);
 Console.WriteLine($"Net GEX: {gex!.NetGex:N0}");
-// GammaFlip is null unless GammaFlipStatus == "available".
+// Use GammaFlip as a level only when GammaFlipStatus is "available".
+// Any other status means the level is unverified or missing.
 Console.WriteLine($"Gamma flip: {gex.GammaFlip} ({gex.GammaFlipStatus})");
 ```
 
@@ -178,10 +179,10 @@ return a bare JSON array - see the note at the end of this section.
 // GEX across all expiries needs Growth. ETFs such as SPY need Basic or higher.
 var gex = await client.GexTypedAsync("SPY");
 
-gex.DataAsOf.EquityOptionsFeed;  // "2026-08-25T18:48:58.204Z"
-gex.DataAsOf.OiFeed;             // "2026-08-24T20:00:00.000Z"  prior session's close
-gex.DataAsOf.Node;               // "fa2"
-gex.EndpointVersion;             // "2026.08.25"
+Console.WriteLine(gex?.DataAsOf?.EquityOptionsFeed);  // "2026-08-25T18:48:58.204Z"
+Console.WriteLine(gex?.DataAsOf?.OiFeed);             // "2026-08-24T20:00:00.000Z"  prior session's close
+Console.WriteLine(gex?.DataAsOf?.Node);               // "fa2"
+Console.WriteLine(gex?.EndpointVersion);              // "2026.08.25"
 ```
 
 Every response model inherits `FlashAlphaResponse`, which carries `EndpointVersion` and
@@ -375,7 +376,7 @@ Each method has a strongly-typed `*TypedAsync` variant (e.g. `FlowLevelsTypedAsy
 | Method | Description | Plan |
 |--------|-------------|------|
 | `VixStateAsync()` | VIX term-structure regime (contango/backwardation, VIX/VIX3M, percentiles) | Growth+ |
-| `UniverseAsync(sort?, limit?)` | Curated tier-1 / tier-2 pre-warmed symbol universe | Public |
+| `UniverseAsync(sort?, limit?)` | Curated tier-1 / tier-2 symbol universe | Public |
 
 ### Strategy Signals
 
@@ -501,8 +502,8 @@ All exceptions derive from `FlashAlphaException`, which exposes:
 
 ## Dependency injection
 
-`FlashAlphaClient` accepts a pre-configured `HttpClient`, making it compatible with
-`IHttpClientFactory` and easy to mock in unit tests:
+`FlashAlphaClient` accepts a pre-configured `HttpClient`. That makes it compatible with
+`IHttpClientFactory` and lets tests supply a mock HTTP handler:
 
 ```csharp
 // ASP.NET Core registration

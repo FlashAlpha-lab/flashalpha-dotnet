@@ -644,7 +644,7 @@ public sealed class FlowOptionLeaderRow
 }
 
 /// <summary>Typed response for <c>GET /v1/flow/options/leaderboard</c>
-/// (Alpha+). Top-N net-dollar buyers and sellers (refreshes about every 30s).</summary>
+/// (Alpha+). Top-N net-dollar buyers and sellers.</summary>
 public sealed class FlowOptionLeaderboardResponse : FlashAlphaResponse
 {
     /// <summary>When the snapshot was generated (ISO-8601 UTC).</summary>
@@ -698,7 +698,7 @@ public sealed class FlowOutlierRow
 }
 
 /// <summary>Typed response for <c>GET /v1/flow/options/outliers</c>
-/// (Alpha+, refreshes about every 30s).</summary>
+/// (Alpha+).</summary>
 public sealed class FlowOptionOutliersResponse : FlashAlphaResponse
 {
     /// <summary>When the snapshot was generated (ISO-8601 UTC).</summary>
@@ -738,7 +738,7 @@ public sealed class FlowStockLeaderRow
 }
 
 /// <summary>Typed response for <c>GET /v1/flow/stocks/leaderboard</c>
-/// (Alpha+). Top-N net-dollar buyers and sellers (refreshes about every 30s).</summary>
+/// (Alpha+). Top-N net-dollar buyers and sellers.</summary>
 public sealed class FlowStockLeaderboardResponse : FlashAlphaResponse
 {
     /// <summary>When the snapshot was generated (ISO-8601 UTC).</summary>
@@ -754,7 +754,7 @@ public sealed class FlowStockLeaderboardResponse : FlashAlphaResponse
 }
 
 /// <summary>Typed response for <c>GET /v1/flow/stocks/outliers</c>
-/// (Alpha+, refreshes about every 30s).</summary>
+/// (Alpha+).</summary>
 public sealed class FlowStockOutliersResponse : FlashAlphaResponse
 {
     /// <summary>When the snapshot was generated (ISO-8601 UTC).</summary>
