@@ -106,7 +106,7 @@ method signatures remain backward-compatible — new parameters are optional.
 ### Added — Macro / Universe / Surface
 
 - `VixStateAsync` — VIX term-structure regime snapshot (contango/backwardation, VIX/VIX3M, percentiles) (Growth+).
-- `UniverseAsync` — curated tier-1 / tier-2 pre-warmed symbol universe (Public).
+- `UniverseAsync` — curated tier-1 / tier-2 symbol universe (Public).
 - `SurfaceSviAsync` — calibrated SVI surface parameters per expiry slice (Alpha+).
 
 ### Added — Flow (extended) & Screener

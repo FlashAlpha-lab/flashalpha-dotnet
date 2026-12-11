@@ -6,8 +6,7 @@ namespace FlashAlpha;
 /// Typed response model for <c>GET /v1/symbols</c> (Free+).
 ///
 /// <para>The list of symbols that have been recently queried and currently have
-/// live data. These symbols return analytics with sub-100ms latency; other
-/// symbols are computed at first request.</para>
+/// live data.</para>
 /// </summary>
 public sealed class SymbolsResponse : FlashAlphaResponse
 {

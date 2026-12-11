@@ -181,7 +181,7 @@ var gex = await client.GexTypedAsync("SPY");
 
 Console.WriteLine(gex?.DataAsOf?.EquityOptionsFeed);  // "2026-08-25T18:48:58.204Z"
 Console.WriteLine(gex?.DataAsOf?.OiFeed);             // "2026-08-24T20:00:00.000Z"  prior session's close
-Console.WriteLine(gex?.DataAsOf?.Node);               // "fa2"
+Console.WriteLine(gex?.DataAsOf?.Node);               // "api-1"
 Console.WriteLine(gex?.EndpointVersion);              // "2026.08.25"
 ```
 

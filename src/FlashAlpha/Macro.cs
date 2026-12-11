@@ -44,8 +44,8 @@ public sealed class VixStateResponse : FlashAlphaResponse
 /// <summary>
 /// Typed response for <c>GET /v1/universe</c> (MCP <c>get_universe</c>).
 ///
-/// <para>Curated tier-1 / tier-2 symbol directory — the symbols the screener
-/// background loop keeps pre-warmed. Public — no auth required.</para>
+/// <para>Curated tier-1 / tier-2 symbol directory: the symbols the screener
+/// covers. Public — no auth required.</para>
 /// </summary>
 public sealed class UniverseResponse : FlashAlphaResponse
 {
@@ -77,7 +77,7 @@ public sealed class UniverseSymbol
     [JsonPropertyName("symbol")]
     public string? Symbol { get; set; }
 
-    /// <summary>1 = high-traffic loop (fast refresh); 2 = remaining curated symbols.</summary>
+    /// <summary>1 = high-traffic symbols; 2 = remaining curated symbols.</summary>
     [JsonPropertyName("tier")]
     public int? Tier { get; set; }
 

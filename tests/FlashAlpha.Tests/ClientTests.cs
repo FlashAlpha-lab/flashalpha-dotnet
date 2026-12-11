@@ -940,7 +940,7 @@ public sealed class ClientTests
     [Fact]
     public async Task SellWindowTypedAsync_BindsEveryField()
     {
-        var (client, handler) = TestClientFactory.Create(body: """{"symbol":"SPY","session":"2026-10-16","spot":772.255,"quoted_at":"2026-10-16T13:35:00Z","legs_indicative":false,"windows":[{"expiry":"2026-10-16","days_to_expiry":0,"action":"sell","candidates":[{"structure":"short_put","exit":"expiry","legs":[{"side":"sell","quantity":1,"type":"put","strike":769,"delta":-0.19,"bid":0.39,"ask":0.4}],"mid_credit":0.395}]},{"expiry":"2026-10-23","days_to_expiry":7,"action":"skip"},{"expiry":"2026-10-30","days_to_expiry":14,"action":"skip"},{"action":"unavailable"}],"endpoint_version":"2026.09.30","data_as_of":{"node":"fa5"}}""");
+        var (client, handler) = TestClientFactory.Create(body: """{"symbol":"SPY","session":"2026-10-16","spot":700.0,"quoted_at":"2026-10-16T13:35:00Z","legs_indicative":false,"windows":[{"expiry":"2026-10-16","days_to_expiry":0,"action":"sell","candidates":[{"structure":"short_put","exit":"expiry","legs":[{"side":"sell","quantity":1,"type":"put","strike":690,"delta":-0.2,"bid":0.5,"ask":0.6}],"mid_credit":0.55}]},{"expiry":"2026-10-23","days_to_expiry":7,"action":"skip"},{"expiry":"2026-10-30","days_to_expiry":14,"action":"skip"},{"action":"unavailable"}],"endpoint_version":"2026.09.30","data_as_of":{"node":"api-1"}}""");
         using (client)
         {
             var r = await client.SellWindowTypedAsync("SPY");
@@ -949,7 +949,7 @@ public sealed class ClientTests
             Assert.Equal("", handler.LastRequest.RequestUri.Query);
             Assert.NotNull(r);
             Assert.Equal("2026-10-16", r!.Session);
-            Assert.Equal(772.255, r.Spot);
+            Assert.Equal(700.0, r.Spot);
             Assert.Equal("2026-10-16T13:35:00Z", r.QuotedAt);
             Assert.False(r.LegsIndicative);
             Assert.Equal(4, r.Windows!.Count);
@@ -958,13 +958,13 @@ public sealed class ClientTests
             var trade = r.Windows[0].Candidates![0];
             Assert.Equal("short_put", trade.Structure);
             Assert.Equal("expiry", trade.Exit);
-            Assert.Equal(0.395, trade.MidCredit);
-            Assert.Equal(769, trade.Legs![0].Strike);
-            Assert.Equal(-0.19, trade.Legs[0].Delta);
+            Assert.Equal(0.55, trade.MidCredit);
+            Assert.Equal(690, trade.Legs![0].Strike);
+            Assert.Equal(-0.2, trade.Legs[0].Delta);
             Assert.Equal("put", trade.Legs[0].Type);
             Assert.Null(r.Windows[3].Expiry);
             Assert.Equal("2026.09.30", r.EndpointVersion);
-            Assert.Equal("fa5", r.DataAsOf!.Node);
+            Assert.Equal("api-1", r.DataAsOf!.Node);
         }
     }
 
@@ -983,7 +983,7 @@ public sealed class ClientTests
 
     // ── expiry impact and strike dependency ──────────────────────────────────
 
-    /// <summary>Real production responses captured 2026-11-19 (lists trimmed).</summary>
+    /// <summary>Fixtures contain synthetic values for response-shape tests.</summary>
     private static string Fixture(string name)
         => System.IO.File.ReadAllText(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", name));
 
@@ -1025,25 +1025,25 @@ public sealed class ClientTests
             Assert.NotNull(r);
             // shared metadata
             Assert.Equal("SPY", r!.Symbol);
-            Assert.Equal(735.885, r.UnderlyingPrice);
-            Assert.Equal("6be03e34b24a50979b50d4bd7fb9f700d4c20fe50aecbd0fc54132c60b8e0518", r.SnapshotId);
-            Assert.Equal("2026-11-19T08:11:09.2307609Z", r.GeneratedAt);
-            Assert.Equal("2026-11-19T01:00:00.26Z", r.QuoteAt);
-            Assert.Equal("2026-11-18T14:30:38Z", r.GreeksOldestAt);
-            Assert.Equal("2026-11-18T21:15:02Z", r.GreeksNewestAt);
+            Assert.Equal(700.0, r.UnderlyingPrice);
+            Assert.Equal("0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef", r.SnapshotId);
+            Assert.Equal("2026-11-19T08:00:00Z", r.GeneratedAt);
+            Assert.Equal("2026-11-19T01:00:00Z", r.QuoteAt);
+            Assert.Equal("2026-11-18T14:30:00Z", r.GreeksOldestAt);
+            Assert.Equal("2026-11-18T21:15:00Z", r.GreeksNewestAt);
             Assert.Equal("gamma-context-v2", r.CalculationVersion);
             Assert.Equal("captured_cached_gamma_current_spot", r.PricingBasis);
             Assert.Equal("stale", r.DataStatus);
             Assert.Equal(4, r.Reasons!.Count);
             Assert.Equal("expiry_clock_unverified", r.Reasons[0].Code);
-            Assert.Equal(600, r.Reasons[0].ContractCount);
+            Assert.Equal(500, r.Reasons[0].ContractCount);
             Assert.Null(r.Reasons[2].ContractCount);
             Assert.Null(r.OiAsOf);
             Assert.Equal("unknown", r.OiVintageStatus);
-            Assert.Equal(9891, r.EligibleContractCount);
-            Assert.Equal(2099, r.RejectedContractCount);
-            Assert.Equal(50, r.ObservedMinStrike);
-            Assert.Equal(1480, r.ObservedMaxStrike);
+            Assert.Equal(9000, r.EligibleContractCount);
+            Assert.Equal(2000, r.RejectedContractCount);
+            Assert.Equal(300, r.ObservedMinStrike);
+            Assert.Equal(1100, r.ObservedMaxStrike);
             Assert.Equal("usd_delta_notional_per_1pct_move", r.GexUnit);
             Assert.Equal("calls_positive_puts_negative", r.SignConvention);
             Assert.Equal("expiry_removal_sensitivity", r.AnalysisType);
@@ -1052,39 +1052,39 @@ public sealed class ClientTests
             Assert.Equal("nearest_active", r.SelectionSource);
             Assert.Equal(new[] { "2026-11-19", "2026-11-20", "2026-11-23" }, r.AvailableExpiries);
             // totals
-            Assert.Equal(33170572651.203655, r.Current!.GrossGexUsd);
-            Assert.Equal(9891, r.Current.ContractCount);
+            Assert.Equal(30000000000.0, r.Current!.GrossGexUsd);
+            Assert.Equal(9000, r.Current.ContractCount);
             Assert.Null(r.Current.Status);
-            Assert.Equal(153, r.ExcludedExpiry!.ContractCount);
-            Assert.Equal(-573935208.9391723, r.ExcludedExpiry.PutGexUsd);
+            Assert.Equal(150, r.ExcludedExpiry!.ContractCount);
+            Assert.Equal(-500000000.0, r.ExcludedExpiry.PutGexUsd);
             Assert.Equal("available", r.ExcludingExpiry!.Status);
-            Assert.Equal(9738, r.ExcludingExpiry.ContractCount);
+            Assert.Equal(8850, r.ExcludingExpiry.ContractCount);
             // impact
-            Assert.Equal(4.374061987278384, r.Impact!.RemovedGrossSharePct);
-            Assert.Equal(95.6259380127216, r.Impact.RetainedGrossSharePct);
-            Assert.Equal(-303030991.4205142, r.Impact.NetGexChangeUsd);
+            Assert.Equal(4.0, r.Impact!.RemovedGrossSharePct);
+            Assert.Equal(96.0, r.Impact.RetainedGrossSharePct);
+            Assert.Equal(-200000000.0, r.Impact.NetGexChangeUsd);
             Assert.Equal("negative", r.Impact.NetSignBefore);
             Assert.Equal("negative", r.Impact.NetSignAfter);
             Assert.False(r.Impact.NetSignChanged);
-            Assert.Equal(740, r.Impact.LargestGrossReductions![0].Strike);
-            Assert.Equal(9.24725841038217, r.Impact.LargestGrossReductions[0].ExcludedShareAtStrikePct);
-            Assert.Equal(750, r.Impact.StrongestRemainingConcentrations![0].Strike);
-            Assert.Equal(1697218423.3419309, r.Impact.StrongestRemainingConcentrations[0].RemainingGrossGexUsd);
+            Assert.Equal(705, r.Impact.LargestGrossReductions![0].Strike);
+            Assert.Equal(10.0, r.Impact.LargestGrossReductions[0].ExcludedShareAtStrikePct);
+            Assert.Equal(715, r.Impact.StrongestRemainingConcentrations![0].Strike);
+            Assert.Equal(1666000000.0, r.Impact.StrongestRemainingConcentrations[0].RemainingGrossGexUsd);
             // per strike (integer JSON numbers bind to doubles)
             Assert.Equal(3, r.Strikes!.Count);
-            Assert.Equal(50, r.Strikes[0].Strike);
-            Assert.Equal(-93.20546009226986, r.Strikes[0].DistanceFromSpotPct);
+            Assert.Equal(600, r.Strikes[0].Strike);
+            Assert.Equal(-14.29, r.Strikes[0].DistanceFromSpotPct);
             Assert.Equal(0, r.Strikes[0].ExcludedGrossGexUsd);
-            Assert.Equal(7688.633337283193, r.Strikes[0].CurrentGrossGexUsd);
+            Assert.Equal(8000.0, r.Strikes[0].CurrentGrossGexUsd);
             // facts: supporting_values is a free-form map
             Assert.Equal("expiry_gross_share", r.Facts![0].Code);
-            Assert.StartsWith("The selected expiry contributes 4.4%", r.Facts[0].Text);
+            Assert.StartsWith("The selected expiry contributes 4.0%", r.Facts[0].Text);
             Assert.Equal("2026-11-19", r.Facts[0].SupportingValues!["expiry"].GetString());
-            Assert.Equal(4.374061987278384, r.Facts[0].SupportingValues!["gross_share_pct"].GetDouble());
-            Assert.Equal(9738, r.Facts[1].SupportingValues!["remaining_contract_count"].GetInt32());
+            Assert.Equal(4.0, r.Facts[0].SupportingValues!["gross_share_pct"].GetDouble());
+            Assert.Equal(8850, r.Facts[1].SupportingValues!["remaining_contract_count"].GetInt32());
             // envelope
             Assert.Equal("2026.09.30", r.EndpointVersion);
-            Assert.Equal("fa4", r.DataAsOf!.Node);
+            Assert.Equal("api-1", r.DataAsOf!.Node);
             Assert.Equal("2026-11-18T00:00:00Z", r.DataAsOf.OiFeed);
         }
     }
@@ -1136,14 +1136,14 @@ public sealed class ClientTests
             Assert.Equal("SPY", r!.Symbol);
             Assert.Equal("strike_attribution", r.AnalysisType);
             Assert.Equal(670, r.Strike);
-            Assert.Equal(-8.953165236416016, r.DistanceFromSpotPct);
-            Assert.Equal(187959991.78647596, r.GrossGexUsd);
-            Assert.Equal(-175533366.10899687, r.NetGexUsd);
-            Assert.Equal(6213312.838739557, r.CallGexUsd);
-            Assert.Equal(-181746678.9477364, r.PutGexUsd);
-            Assert.Equal(48, r.ContractCount);
+            Assert.Equal(-4.29, r.DistanceFromSpotPct);
+            Assert.Equal(200000000.0, r.GrossGexUsd);
+            Assert.Equal(-180000000.0, r.NetGexUsd);
+            Assert.Equal(10000000.0, r.CallGexUsd);
+            Assert.Equal(-190000000.0, r.PutGexUsd);
+            Assert.Equal(50, r.ContractCount);
             Assert.Equal("2026-12-18", r.DominantExpiry);
-            Assert.Equal(22.973602773735948, r.DominantExpirySharePct);
+            Assert.Equal(25.0, r.DominantExpirySharePct);
             Assert.Equal(3, r.ByExpiry!.Count);
             var row = r.ByExpiry[0];
             Assert.Equal("2026-11-19", row.Expiry);
@@ -1153,16 +1153,16 @@ public sealed class ClientTests
             Assert.Null(row.SettlementAt);
             Assert.Equal("unknown", row.SettlementStatus);
             Assert.Equal(0, row.CalendarDaysToExpiry);
-            Assert.Equal(0.10318767058863045, row.GrossSharePct);
-            Assert.Equal(0.10318767058863045, row.ShareOfStrikeGrossPct);
-            Assert.Equal(193951.53716304564, row.GrossGexUsd);
+            Assert.Equal(0.1, row.GrossSharePct);
+            Assert.Equal(0.1, row.ShareOfStrikeGrossPct);
+            Assert.Equal(200000.0, row.GrossGexUsd);
             Assert.Equal(0, row.CallGexUsd);
             Assert.Equal(1, row.ContractCount);
             Assert.Null(row.Status);
             Assert.Equal(1, r.ByExpiry[1].CalendarDaysToExpiry);
             Assert.Equal("stale", r.DataStatus);
             Assert.Equal("2026.09.30", r.EndpointVersion);
-            Assert.Equal("fa4", r.DataAsOf!.Node);
+            Assert.Equal("api-1", r.DataAsOf!.Node);
         }
     }
 
