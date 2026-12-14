@@ -12,7 +12,7 @@ wrapper around the API plus typed response POCOs for the most-used endpoints.
 - Package: `dotnet add package FlashAlpha`
 - Target: .NET 8.0+
 - Auth: `X-Api-Key` header — get a key at <https://flashalpha.com>
-- Playground: <https://lab.flashalpha.com/swagger>
+- Playground: <https://flashalpha.com/docs/playground>
 - API base URL: `https://lab.flashalpha.com`
 
 ## sell-window: should you sell options today?
@@ -230,7 +230,7 @@ var greeks = await client.GreeksAsync(spot: 580, strike: 580, dte: 30, sigma: 0.
 ## Links
 
 - <https://flashalpha.com> — sign up, docs, pricing
-- <https://lab.flashalpha.com/swagger> — interactive API playground
+- <https://flashalpha.com/docs/playground> — interactive API playground
 - <https://github.com/FlashAlpha-lab/flashalpha-dotnet> — this repository
 - <https://www.nuget.org/packages/FlashAlpha> — NuGet package
 - <https://github.com/FlashAlpha-lab/flashalpha-historical-dotnet> — historical replay SDK

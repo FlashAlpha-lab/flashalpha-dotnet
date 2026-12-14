@@ -25,18 +25,20 @@ Target framework: .NET 8.0+. No external dependencies — uses `System.Net.Http`
 ## Quick start
 
 ```csharp
+using System.Globalization;
 using FlashAlpha;
 
 var client = new FlashAlphaClient("YOUR_API_KEY"); // Get a free key at flashalpha.com
 
 // A Free key covers stocks such as AAPL, with one later expiry per GEX call.
 // Pick the first AAPL expiry after today (a same-day expiry needs Growth).
-var today = DateTime.UtcNow.ToString("yyyy-MM-dd");
+var today = DateTime.UtcNow.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 var chain = await client.OptionsTypedAsync("AAPL");
 var expiry = chain!.Expirations!
     .Select(e => e.Expiration)
     .Where(d => d is not null && string.CompareOrdinal(d, today) > 0)
-    .Min();
+    .Min()
+    ?? throw new InvalidOperationException("No AAPL expiry after today");
 
 // Gamma exposure by strike for that expiry
 var gex = await client.GexTypedAsync("AAPL", expiration: expiry);

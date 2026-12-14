@@ -252,6 +252,6 @@ trivially mockable via `HttpMessageHandler` substitution.
 ## Links
 
 - <https://flashalpha.com> — sign up
-- <https://lab.flashalpha.com/swagger> — interactive playground
+- <https://flashalpha.com/docs/playground> — interactive playground
 - <https://github.com/FlashAlpha-lab/flashalpha-dotnet> — source
 - <https://www.nuget.org/packages/FlashAlpha> — NuGet
