@@ -344,7 +344,7 @@ public sealed class ZeroDteFlowStrikeFlowBar
 /// <summary>
 /// Typed response for <c>GET /v1/flow/zero-dte/leaderboard</c>.
 ///
-/// <para>Cross-symbol 0DTE leaderboard: ranks the pre-warmed universe by a single
+/// <para>Cross-symbol 0DTE leaderboard: ranks the curated symbol universe by a single
 /// metric (<c>heat</c> / <c>pin_risk</c> / <c>abs_flow</c> / <c>charm_intensity</c>)
 /// and returns the top <see cref="N"/> entries, highest-first. Requires the Alpha
 /// plan.</para>

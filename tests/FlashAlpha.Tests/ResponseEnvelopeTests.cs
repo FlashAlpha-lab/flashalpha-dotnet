@@ -20,7 +20,7 @@ public class ResponseEnvelopeTests
       "net_gex": 1234.5,
       "endpoint_version": "2026.08.25",
       "data_as_of": {
-        "node": "fa2",
+        "node": "api-1",
         "equity_feed": "2026-08-25T18:48:58.204Z",
         "equity_options_feed": "2026-08-25T18:48:57.900Z",
         "index_feed": null,
@@ -43,7 +43,7 @@ public class ResponseEnvelopeTests
         Assert.Equal("SPY", gex!.Symbol);
         Assert.Equal("2026.08.25", gex.EndpointVersion);
         Assert.NotNull(gex.DataAsOf);
-        Assert.Equal("fa2", gex.DataAsOf!.Node);
+        Assert.Equal("api-1", gex.DataAsOf!.Node);
         Assert.Equal("2026-08-25T18:48:58.204Z", gex.DataAsOf.EquityFeed);
         Assert.Equal("2026-08-25T18:48:57.900Z", gex.DataAsOf.EquityOptionsFeed);
         Assert.Equal("2026-08-25T18:48:55.100Z", gex.DataAsOf.FlowFeed);
@@ -99,7 +99,7 @@ public class ResponseEnvelopeTests
         var gex = await client.GexTypedAsync("SPY");
 
         Assert.Equal("2026.08.25", gex!.EndpointVersion);
-        Assert.Equal("fa2", gex.DataAsOf!.Node);
+        Assert.Equal("api-1", gex.DataAsOf!.Node);
         Assert.Equal("2026-08-22T20:00:00.000Z", gex.DataAsOf.OiFeed);
     }
 

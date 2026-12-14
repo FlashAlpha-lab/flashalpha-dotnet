@@ -295,7 +295,7 @@ public sealed partial class FlashAlphaClient
         return e.Deserialize<VixStateResponse>(PostSerializerOptions);
     }
 
-    /// <summary>Curated tier-1 / tier-2 pre-warmed symbol universe. Public — no auth required.</summary>
+    /// <summary>Curated tier-1 / tier-2 symbol universe. Public — no auth required.</summary>
     /// <param name="sort"><c>tier</c> (default) or <c>symbol</c>.</param>
     /// <param name="limit">Clamped to [1, 1000] (default 200).</param>
     /// <param name="ct">Cancellation token.</param>
