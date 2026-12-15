@@ -148,30 +148,28 @@ using var client = new FlashAlphaClient(
     apiKey: Environment.GetEnvironmentVariable("FLASHALPHA_API_KEY")!
 );
 
-// 1) Comprehensive stock snapshot — price, vol, dealer exposure, macro
-var summary = await client.StockSummaryAsync("SPY");
-Console.WriteLine(summary);
+// 1) Key levels for a stock. Works on a Free API key.
+var response = await client.ExposureLevelsTypedAsync("AAPL");
+var levels = response?.Levels;
+Console.WriteLine($"Call wall: {levels?.CallWall}, put wall: {levels?.PutWall}");
 
-// 2) Typed exposure summary (deserialize JsonElement → POCO)
-var raw = await client.ExposureSummaryAsync("SPY");
-var exposureSummary = System.Text.Json.JsonSerializer
-    .Deserialize<ExposureSummaryResponse>(raw.GetRawText());
-Console.WriteLine($"Regime: {exposureSummary?.Regime}");
+// Use GammaFlip as a level only when its status is "available". With any other
+// status it is null or an unverified number, so a null check is not enough.
+Console.WriteLine(levels?.GammaFlipStatus == "available"
+    ? $"Gamma flip: {levels.GammaFlip}"
+    : $"Gamma flip not verified ({levels?.GammaFlipStatus})");
 
-// gamma_flip is nullable and is withheld on roughly two of three chains.
-// gamma_flip_status says why: "available", or a reason code such as
-// "no_boundary" / "insufficient_local_coverage". Always null-check the level;
-// treat an unrecognized status as "unavailable" (new codes get added).
-Console.WriteLine(exposureSummary?.GammaFlip is double flip
-    ? $"Gamma flip: {flip}"
-    : $"Gamma flip: unavailable ({exposureSummary?.GammaFlipStatus ?? "unknown"})");
-
-// 3) Max pain
-var maxPainRaw = await client.MaxPainAsync("SPY");
-var maxPain = System.Text.Json.JsonSerializer
-    .Deserialize<MaxPainResponse>(maxPainRaw.GetRawText());
+// 2) Max pain for an ETF (Basic)
+var maxPain = await client.MaxPainTypedAsync("SPY");
 Console.WriteLine($"Max pain: {maxPain?.MaxPainStrike}, signal: {maxPain?.Signal}");
+
+// 3) Net dealer Greeks, regime and hedging estimate (Growth)
+var exposure = await client.ExposureSummaryTypedAsync("SPY");
+Console.WriteLine($"Regime: {exposure?.Regime}");
 ```
+
+A Free key covers stocks such as AAPL. ETFs and indexes (SPY, QQQ, SPX) need Basic or higher.
+The plan for every method is in [llms.txt](llms.txt) under "Plans".
 
 ## Typed response models worth knowing
 
@@ -185,7 +183,7 @@ Console.WriteLine($"Max pain: {maxPain?.MaxPainStrike}, signal: {maxPain?.Signal
 | `MaxPainResponse` | `/v1/maxpain/{symbol}` | Max pain strike, pain curve, dealer alignment, pin probability |
 | `VrpResponse` | `/v1/vrp/{symbol}` | Variance risk premium + harvest scores |
 | `PricingGreeksResponse` | `/v1/pricing/greeks` | First/second/third-order greeks + theoretical price |
-| `ScreenerResponse` | `/v1/screener/run` | Full screener result rows + total count |
+| `ScreenerResponse` | `POST /v1/screener` | Full screener result rows + total count |
 | `StrategyDecisionResponse` | `/v1/strategies/{kind}/{symbol}` | Shared envelope for all 10 strategy signals — decision, conviction, scored structure, context |
 | `EarningsCalendarResponse` … `EarningsScreenerResponse` | `/v1/earnings/*` | Earnings calendar, expected move, history, IV crush, VRP, dealer positioning, strategies, screener |
 | `StructurePnlResponse` / `StructureGreeksResponse` | `POST /v1/structures/{pnl,greeks}` | Multi-leg at-expiry P&L curve / aggregated position Greeks (pure math) |
